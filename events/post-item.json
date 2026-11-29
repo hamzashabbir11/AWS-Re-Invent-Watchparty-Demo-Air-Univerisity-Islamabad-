@@ -1,0 +1,17 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /items",
+  "rawPath": "/items",
+  "rawQueryString": "",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "requestContext": {
+    "http": {
+      "method": "POST",
+      "path": "/items"
+    }
+  },
+  "body": "{\"name\": \"workshop-notebook\", \"qty\": 2, \"price\": 19.99}",
+  "isBase64Encoded": false
+}

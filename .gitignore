@@ -1,0 +1,17 @@
+.aws-sam/
+__pycache__/
+*.pyc
+.venv/
+.pydeps/
+.DS_Store
+
+*.jpeg
+*.jpg
+*.png
+*.svg
+*.ai
+*.pptx
+
+Badges/
+Community Builders Asset Toolkit/
+github-repo/
