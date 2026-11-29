@@ -1,39 +1,42 @@
 # Items API
 
-One API Gateway HTTP API route, `/items`, handled by a single Python 3.12 Lambda. `POST` stores a JSON object in DynamoDB. `GET` returns one item (`?id=`) or every item. The table uses partition key `id` and on-demand billing. The Lambda reads the table name from `TABLE_NAME`. Its role is only `DynamoDBCrudPolicy` on that table.
-
-HTTP API (not REST API) because this API does not use WAF, usage plans, API keys, request validation, or caching. HTTP API costs less per request and adds less latency. The function is an on-demand Lambda: short Python handler, no steady traffic and no instance-type requirement. A Node.js Web Function does not fit this runtime.
-
-The endpoint has no authorizer. Use it for this workshop, then add a JWT or IAM authorizer before storing real data. Deleting the stack keeps the table (`DeletionPolicy: Retain`).
+A small serverless API for the Air University watch party. `POST /items` saves a JSON object. `GET /items` lists every item. `GET /items?id=` returns one item.
 
 ## Prerequisites
 
-- [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html)
-- AWS credentials with permission to create Lambda, API Gateway, DynamoDB, and IAM
-- Python 3.12 is provided by the Lambda runtime. `boto3` is already in that runtime, so there is no `requirements.txt`.
+Install these before you start:
 
-## Build
+- [Python 3.12](https://www.python.org/downloads/)
+- [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html)
+- AWS credentials configured on your machine (`aws sts get-caller-identity` should print your account)
+
+Your credentials need permission to create Lambda, API Gateway, DynamoDB, and IAM roles.
+
+## Deploy
+
+Clone the repo, then build and deploy from that folder.
 
 ```bash
+git clone https://github.com/hamzashabbir11/AWS-Re-Invent-Watchparty-Demo-Air-Univerisity-Islamabad-.git
+cd AWS-Re-Invent-Watchparty-Demo-Air-Univerisity-Islamabad-
 sam build
 ```
 
-## Deploy
+The first deploy is guided. SAM asks for a stack name and a region. `items-api` and `us-east-1` are fine. Say yes when it asks to create an IAM role and to save the settings.
 
 ```bash
 sam deploy --guided
 ```
 
-Suggested stack name: `items-api`. Accept the prompts that create the IAM role. When the stack finishes, the `ApiUrl` output is the `/items` URL.
+After that, the choices are saved. Later deploys are one command:
 
 ```bash
-aws cloudformation describe-stacks \
-  --stack-name items-api \
-  --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" \
-  --output text
+sam deploy
 ```
 
-## Call the API
+When it finishes, copy the `ApiUrl` output. That is the address for `/items`.
+
+## Try it
 
 ```bash
 API=$(aws cloudformation describe-stacks \
@@ -50,17 +53,4 @@ curl -sS "$API"
 curl -sS "$API?id=PASTE_ID_HERE"
 ```
 
-`POST` returns `201` with `id` and `created_at` added. A missing `id` returns `404`. Invalid JSON returns `400`. The route accepts every method so the function can return `405` for anything other than `GET` and `POST`:
-
-```bash
-curl -sS -D - -o /dev/null -X DELETE "$API"
-```
-
-## Invoke locally
-
-`events/post-item.json` is an HTTP API payload 2.0 event. DynamoDB must be reachable (a deployed table, or a local endpoint you point the function at). `sam local invoke` uses the `TABLE_NAME` from the built template.
-
-```bash
-sam build
-sam local invoke ItemsFunction --event events/post-item.json
-```
+Use the stack name you chose if it is not `items-api`. `POST` returns `201` and adds `id` and `created_at`. A missing id returns `404`.
